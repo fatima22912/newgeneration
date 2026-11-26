@@ -80,7 +80,7 @@ Les tests tournent contre une base SQLite en mémoire (isolée de la base de dé
 
 ### Comptes propriétaire
 
-Créés exclusivement par un administrateur (`POST /api/v1/accounts/owners`). Un mot de passe temporaire à forte entropie est généré côté serveur et renvoyé **une seule fois** dans la réponse JSON (`temporary_password`) — jamais journalisé, jamais renvoyé à nouveau ensuite. L'admin le transmet au propriétaire par un canal hors bande (téléphone, en personne).
+Créés exclusivement par un administrateur (`POST /api/v1/accounts/owners`). Depuis l'interface, l'administrateur définit un mot de passe d'au moins 12 caractères. Il est stocké sous forme de hash, jamais renvoyé dans l'API ni journalisé. Les clients API qui omettent le champ `password` gardent la compatibilité et reçoivent un mot de passe temporaire généré, affiché une seule fois.
 
 ### Validation des uploads
 

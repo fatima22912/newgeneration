@@ -8,7 +8,6 @@ import Button from "../../components/common/Button";
 import Modal from "../../components/common/Modal";
 import Loader from "../../components/common/Loader";
 import styles from "./OwnerAccountForm.module.css";
-import listStyles from "./OwnerAccountsList.module.css";
 
 export default function OwnerAccountForm() {
   const { id } = useParams();
@@ -21,7 +20,7 @@ export default function OwnerAccountForm() {
     [id],
   );
 
-  const [form, setForm] = useState({ full_name: "", email: "", phone: "" });
+  const [form, setForm] = useState({ full_name: "", email: "", phone: "", password: "" });
   const [isSaving, setIsSaving] = useState(false);
   const [temporaryPassword, setTemporaryPassword] = useState(null);
 
@@ -29,7 +28,7 @@ export default function OwnerAccountForm() {
     if (isEditing && ownersResponse) {
       const owner = ownersResponse.data.find((o) => o.id === Number(id));
       if (owner) {
-        setForm({ full_name: owner.full_name, email: owner.email, phone: owner.phone || "" });
+        setForm({ full_name: owner.full_name, email: owner.email, phone: owner.phone || "", password: "" });
       }
     }
   }, [ownersResponse, isEditing, id]);
@@ -48,7 +47,7 @@ export default function OwnerAccountForm() {
         navigate("/admin/comptes-proprietaires");
       } else {
         const response = await createOwner(form);
-        setTemporaryPassword(response.temporary_password);
+        setTemporaryPassword(true);
       }
     } catch {
       showToast("Une erreur est survenue.", "error");
@@ -78,6 +77,19 @@ export default function OwnerAccountForm() {
           onChange={(v) => updateField("email", v)}
         />
         <TextField label="Téléphone" value={form.phone} onChange={(v) => updateField("phone", v)} />
+        {!isEditing && (
+          <TextField
+            label="Mot de passe du propriétaire"
+            type="password"
+            required
+            minLength={12}
+            maxLength={72}
+            autoComplete="new-password"
+            hint="Choisissez au moins 12 caractères. Il restera valable jusqu’à ce qu’il soit changé."
+            value={form.password}
+            onChange={(v) => updateField("password", v)}
+          />
+        )}
 
         <div className={styles.actions}>
           <Button type="button" variant="secondary" onClick={() => navigate("/admin/comptes-proprietaires")}>
@@ -94,12 +106,7 @@ export default function OwnerAccountForm() {
         isOpen={Boolean(temporaryPassword)}
         onClose={() => navigate("/admin/comptes-proprietaires")}
       >
-        <p>Mot de passe temporaire :</p>
-        <p className={listStyles.passwordDisplay}>{temporaryPassword}</p>
-        <p className={listStyles.warning}>
-          Ce mot de passe ne sera plus jamais affiché. Transmettez-le au propriétaire par un canal
-          sécurisé.
-        </p>
+        <p>Le compte est prêt. Transmettez au propriétaire le mot de passe que vous avez défini par un canal sûr.</p>
         <Button onClick={() => navigate("/admin/comptes-proprietaires")}>Terminé</Button>
       </Modal>
     </div>

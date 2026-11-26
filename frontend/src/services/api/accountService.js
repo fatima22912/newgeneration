@@ -38,6 +38,7 @@ export async function listOwners(params = {}) {
 
 export async function createOwner(payload) {
   if (env.useMocks) {
+    const { password, ...ownerPayload } = payload;
     const owner = {
       id: Math.max(0, ...mockStore.map((o) => o.id)) + 1,
       role: "owner",
@@ -45,11 +46,11 @@ export async function createOwner(payload) {
       failed_login_attempts: 0,
       locked_until: null,
       created_at: new Date().toISOString(),
-      ...payload,
+      ...ownerPayload,
     };
     mockStore = [owner, ...mockStore];
-    const temporary_password = "TempPass" + Math.floor(Math.random() * 10000);
-    mockCredentials.set(owner.email.toLowerCase(), temporary_password);
+    const temporary_password = password ? null : "TempPass" + Math.floor(Math.random() * 10000);
+    mockCredentials.set(owner.email.toLowerCase(), password || temporary_password);
     persist();
     return simulateDelay({ owner, temporary_password });
   }

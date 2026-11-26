@@ -27,17 +27,20 @@ def _get_owner(db: Session, owner_id: int) -> User:
     return owner
 
 
-def create_owner(db: Session, payload: OwnerCreateRequest, *, created_by: User) -> tuple[User, str]:
+def create_owner(db: Session, payload: OwnerCreateRequest, *, created_by: User) -> tuple[User, str | None]:
     if db.query(User).filter(User.email == payload.email).first() is not None:
         raise ConflictError("Un compte existe déjà avec cet email.")
 
-    temporary_password = generate_temporary_password()
+    # Keep supporting older API clients while allowing the admin to choose a
+    # persistent password in the account creation form.
+    temporary_password = generate_temporary_password() if payload.password is None else None
+    password = payload.password or temporary_password
     owner = User(
         role=UserRole.owner,
         full_name=payload.full_name,
         email=payload.email,
         phone=payload.phone,
-        password_hash=hash_password(temporary_password),
+        password_hash=hash_password(password),
         is_active=True,
         created_by=created_by.id,
     )
